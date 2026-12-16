@@ -1,0 +1,23 @@
+---
+title: You rent the model. You own the harness.
+description: Context budgets, evals, red teams, and traces are the part of an agent system that does not disappear when the model does.
+date: 2026-12-16
+---
+
+The model in an agent system is the part you will replace. It gets faster, cheaper, or quietly worse, and the vendor sends an email. If the product is a prompt you tuned against last quarter's weights, you do not have a product. You have a lease.
+
+What you can keep is the harness around the model. I think of it as four pieces. I do not think they are optional once an agent is allowed to touch real tools.
+
+## What is actually yours
+
+**Context is a budget.** Stuffing a repository into a window feels like rigor and behaves like noise. The useful version is a packer: a ceiling in tokens, a reason each file is there, and an explicit list of what did not fit. A CLI for the person at the keyboard. An API for the factory. Same budget either way.
+
+**Evals are how you notice the lease changed.** A coding agent that feels better after a prompt edit is an anecdote. A harness that scores the same tasks before and after is a regression test. Run it when the prompt changes, when the tools change, and when the model name changes out from under you.
+
+**Red-teaming belongs on the tool boundary.** The interesting failure is not a demo where someone pastes "ignore your instructions" into a chat box and takes a screenshot. The failures that matter have a side effect. A tool that reads the wrong file. A plugin that sends the prompt somewhere you did not intend. A server that treats the model as a trusted user. Prompt injection, tool abuse, exfiltration. If the agent can call it, the harness should try to make that call do harm before a stranger does.
+
+**Traces are what you open when the score drops.** What did the model see. Which tool did it call. What came back. Can you replay the run without guessing. An agent failure you cannot replay is a story, and stories do not get fixed.
+
+## The model is the rented part
+
+None of these pieces are the model. That is the point. The model is rented. The packer, the eval, the red team, and the trace are the system. Build those as if the model will be swapped, because it will.

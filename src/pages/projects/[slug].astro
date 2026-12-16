@@ -1,0 +1,47 @@
+---
+import Stars from "../../components/Stars.astro";
+import Base from "../../layouts/Base.astro";
+import { site, type Project } from "../../data/site";
+
+export function getStaticPaths() {
+  return site.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<Base
+  title={project.name}
+  description={project.summary}
+  image={`/og/${project.slug}.png`}
+  imageAlt={`${project.name}. ${project.summary}`}
+>
+  <main id="main" class="page" tabindex="-1">
+    <article class="wrap">
+      <p class="kicker">{project.tag}</p>
+      <h1 class="wordmark">{project.name}</h1>
+      <p class="lede">{project.summary}</p>
+      <p class="summary">{project.description}</p>
+      <p class="place">{project.place}</p>
+      <div class="actions">
+        <a class="button" href={project.demo} rel="noreferrer" target="_blank">
+          Open demo<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a class="button button-ghost" href={project.repo} rel="noreferrer" target="_blank">
+          Source<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <Stars slug={project.slug} />
+      </div>
+      <p class="back">
+        <a href="/#work">All projects</a>
+      </p>
+    </article>
+  </main>
+</Base>
