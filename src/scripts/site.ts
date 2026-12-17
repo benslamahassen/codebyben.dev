@@ -8,10 +8,18 @@ type PaletteItem = {
   action?: "theme";
 };
 
+const themeColor = { light: "#f3efe4", dark: "#12110f" } as const;
+
+function appliedTheme(): "light" | "dark" {
+  const set = document.documentElement.dataset.theme;
+  if (set === "light" || set === "dark") return set;
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
 function toggleTheme(): void {
   const root = document.documentElement;
   root.dataset.themeAnimate = "true";
-  const next = root.dataset.theme === "light" ? "dark" : "light";
+  const next = appliedTheme() === "light" ? "dark" : "light";
   root.dataset.theme = next;
   try {
     localStorage.setItem("theme", next);
@@ -19,12 +27,12 @@ function toggleTheme(): void {
     /* private mode */
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "light" ? "#f6f3ec" : "#09090b");
+  if (meta) meta.setAttribute("content", themeColor[next]);
   syncThemeButtons();
 }
 
 function syncThemeButtons(): void {
-  const light = document.documentElement.dataset.theme === "light";
+  const light = appliedTheme() === "light";
   document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
     button.setAttribute("aria-pressed", light ? "true" : "false");
     button.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
@@ -36,6 +44,12 @@ function initTheme(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
     button.addEventListener("click", toggleTheme);
   });
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (document.documentElement.dataset.theme) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", themeColor[appliedTheme()]);
+    syncThemeButtons();
+  });
 }
 
 function initShortcutLabel(): void {
@@ -46,29 +60,12 @@ function initShortcutLabel(): void {
   });
 }
 
-function initStars(): void {
-  const nodes = document.querySelectorAll<HTMLElement>("[data-star-for]");
-  if (!nodes.length) return;
-  fetch("/api/stars")
-    .then(async (response) => {
-      if (!response.ok) return;
-      const payload: unknown = await response.json();
-      if (!payload || typeof payload !== "object" || !("stars" in payload)) return;
-      const stars = (payload as { stars?: unknown }).stars;
-      if (!stars || typeof stars !== "object") return;
-      nodes.forEach((node) => {
-        const slug = node.dataset.starFor;
-        if (!slug) return;
-        const value = (stars as Record<string, unknown>)[slug];
-        if (typeof value !== "number") return;
-        const count = node.querySelector("[data-star-count]");
-        if (count) count.textContent = String(value);
-        node.setAttribute("aria-label", `${value} GitHub stars`);
-      });
-    })
-    .catch(() => {
-      /* keep the build-time count */
-    });
+function openFromHash(): void {
+  const id = location.hash.replace(/^#/, "");
+  if (!id) return;
+  const node = document.getElementById(id);
+  const details = node?.querySelector("details");
+  if (details) details.open = true;
 }
 
 function initPalette(): void {
@@ -250,5 +247,6 @@ function initPalette(): void {
 
 initTheme();
 initShortcutLabel();
-initStars();
 initPalette();
+openFromHash();
+window.addEventListener("hashchange", openFromHash);

@@ -25,7 +25,6 @@ describe("color contrast", () => {
     expect(contrastRatio(theme["--accent-ink"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(
       4.5,
     );
-    expect(contrastRatio(theme["--todo"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(theme["--accent"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(3);
   });
 });

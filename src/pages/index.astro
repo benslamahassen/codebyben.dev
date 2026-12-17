@@ -1,112 +1,33 @@
 ---
 import { getCollection } from "astro:content";
-import Pipeline from "../components/Pipeline.astro";
-import Stars from "../components/Stars.astro";
+import Entry from "../components/Entry.astro";
 import Base from "../layouts/Base.astro";
 import { site } from "../data/site";
 import { formatDate } from "../lib/dates";
-import { isPlaceholder, placeholderBody } from "../lib/placeholders";
 
 const notes = (await getCollection("notes")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const profileFields = [
-  ["Bio", site.profile.bio],
-  ["Location", site.profile.location],
-  ["Availability", site.profile.availability],
-  ["Email", site.profile.email],
-  ["X", site.profile.x],
-] as const;
-const profileOpen = profileFields.some(([, value]) => isPlaceholder(value));
 ---
 
-<Base title={site.name} description={site.summary} home imageAlt={`${site.name}. ${site.oneLiner}`}>
+<Base title="codebyben.dev" description={site.description} home imageAlt={site.lede}>
   <main id="main" tabindex="-1">
-    <section class="hero">
-      <div class="wrap">
-        <p class="kicker rise">{site.title}</p>
-        <h1 class="rise">
-          <span class="line">Hassen</span>
-          <span class="line">
-            Ben Slama<span class="caret" aria-hidden="true"></span>
-          </span>
-        </h1>
-        <p class="lede rise">
-          Software factories that go from spec to a <em>verified</em> pull request.
-        </p>
-        <p class="summary rise">{site.summary}</p>
-        <div class="actions">
-          <a class="button" href="#work">
-            See the work
-          </a>
-          <a class="button button-ghost" href="/notes">
-            Read the notes
-          </a>
-        </div>
-        <Pipeline />
+    <div class="sheet">
+      <header class="mast">
+        <p class="kicker">contents</p>
+        <h1>codebyben.dev</h1>
+        <p class="lede">{site.lede}</p>
+      </header>
+      <div class="index">
+        {site.projects.map((project, index) => (
+          <Entry project={project} index={index} />
+        ))}
       </div>
-    </section>
-
-    <section class="section" id="work">
-      <div class="wrap">
-        <header class="section-head">
-          <h2>Projects</h2>
-          <p class="section-count">06 open source</p>
-        </header>
-        <div>
-          {site.projects.map((project, index) => (
-            <article class="project">
-              <p class="project-index">0{index + 1}</p>
-              <div>
-                <p class="project-tag">{project.tag}</p>
-                <h3>
-                  <a href={`/projects/${project.slug}`}>{project.name}</a>
-                </h3>
-                <p class="project-summary">{project.summary}</p>
-              </div>
-              <div class="project-side">
-                <Stars slug={project.slug} />
-                <a href={project.demo} rel="noreferrer" target="_blank">
-                  Demo<span class="sr-only"> (opens in a new tab)</span>
-                </a>
-                <a href={project.repo} rel="noreferrer" target="_blank">
-                  Source<span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="principles">
-      <div class="wrap">
-        <header class="section-head">
-          <h2>How I build</h2>
-          <p class="section-count">Principles</p>
-        </header>
-        <ol class="principles">
-          {site.principles.map((principle, index) => (
-            <li class="principle">
-              <p class="principle-index">0{index + 1}</p>
-              <div>
-                <h3>{principle.title}</h3>
-                <p>{principle.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="notes">
-      <div class="wrap">
-        <header class="section-head">
+      <section class="notes" id="notes">
+        <div class="section-head">
           <h2>Notes</h2>
-          <p class="section-count">
-            <a href="/notes">All notes</a>
-          </p>
-        </header>
+          <a href="/notes">all</a>
+        </div>
         <ol class="note-list">
           {notes.map((note) => (
             <li>
@@ -114,52 +35,10 @@ const profileOpen = profileFields.some(([, value]) => isPlaceholder(value));
               <h3>
                 <a href={`/notes/${note.id}`}>{note.data.title}</a>
               </h3>
-              <p>{note.data.description}</p>
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-
-    <section class="section" id="profile">
-      <div class="wrap">
-        <header class="section-head">
-          <h2>{profileOpen ? "Open items" : "Profile"}</h2>
-          <p class="section-count">src/data/site.ts</p>
-        </header>
-        <div class:list={["profile", { "profile-open": profileOpen }]}>
-          {profileOpen && (
-            <p class="summary">
-              These lines are still placeholders. They start with TODO(hassen) in the source so the
-              site never invents a bio, a city, an email, or an X handle.
-            </p>
-          )}
-          <dl>
-            {profileFields.map(([label, value]) => {
-              const pending = isPlaceholder(value);
-              const text = pending ? placeholderBody(value) : value;
-              return (
-                <div class="profile-row">
-                  <dt>{label}</dt>
-                  <dd class="profile-value">
-                    {pending && <span class="todo-badge">TODO</span>}
-                    {label === "Email" && !pending ? (
-                      <a href={`mailto:${value}`}>{text}</a>
-                    ) : label === "X" && !pending ? (
-                      <a href={value} rel="noreferrer" target="_blank">
-                        {text}
-                        <span class="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    ) : (
-                      text
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 </Base>

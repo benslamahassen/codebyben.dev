@@ -1,0 +1,49 @@
+---
+import type { Project } from "../data/site";
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const number = String(index + 1).padStart(2, "0");
+---
+
+<article class="entry" id={project.slug}>
+  <div class="entry-row">
+    <p class="entry-num">{number}</p>
+    <div class="entry-main">
+      <h2>
+        <a href={`/projects/${project.slug}`}>{project.name}</a>
+      </h2>
+      <p class="outcome">{project.outcome}</p>
+      <details>
+        <summary>
+          numbers<span class="sr-only"> for {project.name}</span>
+        </summary>
+        <div class="fold">
+          <div class="fold-inner">
+            <p class="problem">{project.problem}</p>
+            <dl class="figures">
+              {project.figures.map((figure) => (
+                <div>
+                  <dt>{figure.label}</dt>
+                  <dd>{figure.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </details>
+    </div>
+    <p class="entry-links">
+      <a href={project.demo} rel="noreferrer" target="_blank">
+        demo<span class="sr-only"> for {project.name} (opens in a new tab)</span>
+      </a>
+      <a href={project.repo} rel="noreferrer" target="_blank">
+        source<span class="sr-only"> for {project.name} (opens in a new tab)</span>
+      </a>
+    </p>
+  </div>
+</article>

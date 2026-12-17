@@ -1,6 +1,5 @@
 ---
 import { site } from "../data/site";
-import { isPlaceholder } from "../lib/placeholders";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -9,7 +8,6 @@ interface Props {
 
 const { pathname } = Astro.props;
 const notesCurrent = pathname === "/notes" || pathname.startsWith("/notes/");
-const xReady = !isPlaceholder(site.profile.x);
 ---
 
 <header class="site-header">
@@ -18,12 +16,9 @@ const xReady = !isPlaceholder(site.profile.x);
   </a>
   <div class="wrap header-bar">
     <a class="brand" href="/" aria-current={pathname === "/" ? "page" : undefined}>
-      <span class="brand-mark" aria-hidden="true"></span>
-      codebyben
+      codebyben.dev
     </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="/#work">Work</a>
-      <a href="/#principles">Principles</a>
+    <nav class="nav" aria-label="Pages">
       <a href="/notes" aria-current={notesCurrent ? "page" : undefined}>
         Notes
       </a>
@@ -38,7 +33,7 @@ const xReady = !isPlaceholder(site.profile.x);
         aria-expanded="false"
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <span>Search</span>
+        <span>Find</span>
         <kbd data-kbd>Ctrl K</kbd>
       </button>
       <button
@@ -51,16 +46,9 @@ const xReady = !isPlaceholder(site.profile.x);
         <Icon name="sun" />
         <Icon name="moon" />
       </button>
-      <a class="icon-button" href={site.github} rel="me noreferrer" target="_blank">
-        <span class="sr-only">GitHub, benslamahassen (opens in a new tab)</span>
-        <Icon name="github" />
+      <a class="hello" href={site.github} rel="noreferrer" target="_blank">
+        say hi<span class="sr-only"> (opens in a new tab)</span>
       </a>
-      {xReady && (
-        <a class="icon-button" href={site.profile.x} rel="me noreferrer" target="_blank">
-          <span class="sr-only">X (opens in a new tab)</span>
-          <Icon name="x" />
-        </a>
-      )}
     </div>
   </div>
 </header>

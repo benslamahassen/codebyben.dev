@@ -6,8 +6,8 @@ import { site } from "../data/site";
 export async function GET(context: APIContext) {
   const notes = await getCollection("notes");
   return rss({
-    title: `${site.name} — Notes`,
-    description: "Notes on software factories and the tooling around coding agents.",
+    title: "codebyben.dev",
+    description: site.description,
     site: context.site ?? site.url,
     trailingSlash: false,
     customData: "<language>en</language>",

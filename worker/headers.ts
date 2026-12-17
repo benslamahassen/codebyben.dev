@@ -1,4 +1,4 @@
-export const themeScriptHash = "sha256-UR6xicEHE/BOHToKhPPlye0cj++ATyCnIZJH7uwjT68=";
+export const themeScriptHash = "sha256-4YgWVYFIMUyRk02ZITHC0kSiGz7V1usXATPj3L/yd2o=";
 
 export const contentSecurityPolicy = [
   "default-src 'self'",

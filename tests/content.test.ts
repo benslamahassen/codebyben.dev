@@ -3,36 +3,47 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { site } from "../src/data/site";
 import { projectSlugs } from "../src/data/slugs";
-import { isPlaceholder } from "../src/lib/placeholders";
 
-const banned = [/years of experience/i, /testimonial/i, /\bworked at\b/i, /\d+\+ years/i];
+const banned = [
+  /\bHassen\b/,
+  /Ben Slama/,
+  /\bSlama\b/,
+  /\bAI\b/,
+  /\bsoftware\b/i,
+  /\bengineers?\b/i,
+  /\bengineering\b/i,
+  /hire me/i,
+  /available for work/i,
+  /TODO\(hassen\)/,
+];
+
+const files = [
+  "README.md",
+  "src/data/site.ts",
+  "scripts/og.ts",
+  ...readdirSync("src/content/notes")
+    .filter((name) => name.endsWith(".mdx"))
+    .map((name) => join("src/content/notes", name)),
+];
 
 describe("site content", () => {
-  it("parses the typed site file", () => {
-    expect(site.name).toBe("Hassen Ben Slama");
+  it("lists the six tools in order", () => {
     expect(site.projects.map((project) => project.slug)).toEqual([...projectSlugs]);
-    expect(site.oneLiner.length).toBeLessThanOrEqual(140);
-  });
-
-  it("marks unfinished biography fields with TODO(hassen)", () => {
-    for (const value of Object.values(site.profile)) {
-      if (isPlaceholder(value)) expect(value.startsWith("TODO(hassen):")).toBe(true);
+    expect(site.lede.length).toBeLessThanOrEqual(90);
+    for (const project of site.projects) {
+      expect(project.figures.length).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it("does not invent a résumé", () => {
-    const notes = readdirSync("src/content/notes").filter((name) => name.endsWith(".mdx"));
-    expect(notes.length).toBeGreaterThanOrEqual(2);
-    const corpus = [
-      readFileSync("src/data/site.ts", "utf8"),
-      ...notes.map((name) => readFileSync(join("src/content/notes", name), "utf8")),
-    ].join("\n");
+  it("does not name a person or a role", () => {
+    const corpus = files.map((file) => readFileSync(file, "utf8")).join("\n");
     for (const pattern of banned) expect(corpus).not.toMatch(pattern);
   });
 
   it("ships real notes with frontmatter", () => {
-    const files = readdirSync("src/content/notes").filter((name) => name.endsWith(".mdx"));
-    for (const file of files) {
+    const notes = readdirSync("src/content/notes").filter((name) => name.endsWith(".mdx"));
+    expect(notes.length).toBeGreaterThanOrEqual(2);
+    for (const file of notes) {
       const source = readFileSync(join("src/content/notes", file), "utf8");
       expect(source).toMatch(/^title: .+/m);
       expect(source).toMatch(/^description: .+/m);

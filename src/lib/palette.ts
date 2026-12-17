@@ -1,5 +1,4 @@
 import { site } from "../data/site";
-import { isPlaceholder } from "./placeholders";
 
 export type PaletteItem = {
   id: string;
@@ -13,18 +12,8 @@ export type PaletteItem = {
 
 export function buildPalette(notes: { slug: string; title: string }[]): PaletteItem[] {
   const items: PaletteItem[] = [
-    { id: "home", group: "Go", label: "Home", href: "/" },
-    { id: "work", group: "Go", label: "Projects", hint: "Work", href: "/#work" },
-    {
-      id: "principles",
-      group: "Go",
-      label: "How I build",
-      hint: "Principles",
-      href: "/#principles",
-    },
-    { id: "notes", group: "Go", label: "Notes", href: "/#notes" },
-    { id: "profile", group: "Go", label: "Profile", hint: "Open items", href: "/#profile" },
-    { id: "notes-index", group: "Notes", label: "All notes", href: "/notes" },
+    { id: "home", group: "Go", label: "Contents", href: "/" },
+    { id: "notes", group: "Go", label: "Notes", href: "/notes" },
   ];
 
   for (const project of site.projects) {
@@ -32,8 +21,7 @@ export function buildPalette(notes: { slug: string; title: string }[]): PaletteI
       id: `project-${project.slug}`,
       group: "Projects",
       label: project.name,
-      hint: project.tag,
-      href: `/projects/${project.slug}`,
+      href: `/#${project.slug}`,
     });
   }
 
@@ -46,27 +34,15 @@ export function buildPalette(notes: { slug: string; title: string }[]): PaletteI
     });
   }
 
-  items.push({
-    id: "github",
-    group: "Elsewhere",
-    label: "GitHub",
-    hint: "benslamahassen",
-    href: site.github,
-    external: true,
-  });
-
-  if (!isPlaceholder(site.profile.x)) {
-    items.push({
-      id: "x",
-      group: "Elsewhere",
-      label: "X",
-      href: site.profile.x,
-      external: true,
-    });
-  }
-
   items.push(
-    { id: "rss", group: "Elsewhere", label: "RSS", hint: "Notes feed", href: "/rss.xml" },
+    {
+      id: "hello",
+      group: "Elsewhere",
+      label: "say hi",
+      href: site.github,
+      external: true,
+    },
+    { id: "rss", group: "Elsewhere", label: "RSS", href: "/rss.xml" },
     { id: "theme", group: "Actions", label: "Toggle theme", action: "theme" },
   );
 

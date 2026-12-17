@@ -1,46 +1,55 @@
 ---
-import Stars from "../../components/Stars.astro";
 import Base from "../../layouts/Base.astro";
 import { site, type Project } from "../../data/site";
 
 export function getStaticPaths() {
-  return site.projects.map((project) => ({
+  return site.projects.map((project, index) => ({
     params: { slug: project.slug },
-    props: { project },
+    props: { project, index },
   }));
 }
 
 interface Props {
   project: Project;
+  index: number;
 }
 
-const { project } = Astro.props;
+const { project, index } = Astro.props;
+const number = String(index + 1).padStart(2, "0");
 ---
 
 <Base
   title={project.name}
-  description={project.summary}
+  description={project.outcome}
   image={`/og/${project.slug}.png`}
-  imageAlt={`${project.name}. ${project.summary}`}
+  imageAlt={`${project.name}. ${project.outcome}`}
 >
   <main id="main" class="page" tabindex="-1">
-    <article class="wrap">
-      <p class="kicker">{project.tag}</p>
+    <article class="sheet">
+      <p class="kicker">
+        <a href={`/#${project.slug}`}>{number}</a>
+      </p>
       <h1 class="wordmark">{project.name}</h1>
-      <p class="lede">{project.summary}</p>
-      <p class="summary">{project.description}</p>
-      <p class="place">{project.place}</p>
-      <div class="actions">
-        <a class="button" href={project.demo} rel="noreferrer" target="_blank">
-          Open demo<span class="sr-only"> (opens in a new tab)</span>
+      <p class="lede">{project.outcome}</p>
+      <p class="problem">{project.problem}</p>
+      <dl class="figures">
+        {project.figures.map((figure) => (
+          <div>
+            <dt>{figure.label}</dt>
+            <dd>{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="entry-links page-links">
+        <a href={project.demo} rel="noreferrer" target="_blank">
+          demo<span class="sr-only"> (opens in a new tab)</span>
         </a>
-        <a class="button button-ghost" href={project.repo} rel="noreferrer" target="_blank">
-          Source<span class="sr-only"> (opens in a new tab)</span>
+        <a href={project.repo} rel="noreferrer" target="_blank">
+          source<span class="sr-only"> (opens in a new tab)</span>
         </a>
-        <Stars slug={project.slug} />
-      </div>
+      </p>
       <p class="back">
-        <a href="/#work">All projects</a>
+        <a href="/">contents</a>
       </p>
     </article>
   </main>

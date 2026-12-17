@@ -35,15 +35,16 @@ function el(
 }
 
 function card(eyebrow: string, title: string, sub: string): Node {
-  const size = title.length > 36 ? 58 : 76;
+  const size = title.length > 36 ? 58 : 72;
+  const corner = title === "codebyben.dev" ? "01 — 06" : "codebyben.dev";
   return el(
     "div",
     {
       width: 1200,
       height: 630,
       display: "flex",
-      background: "#09090b",
-      color: "#f4f1ea",
+      background: "#12110f",
+      color: "#f3efe4",
     },
     el(
       "div",
@@ -69,7 +70,7 @@ function card(eyebrow: string, title: string, sub: string): Node {
           },
           [
             el("span", { display: "flex" }, eyebrow),
-            el("span", { display: "flex", color: "#8d879c" }, "codebyben.dev"),
+            el("span", { display: "flex", color: "#a39888" }, corner),
           ],
         ),
         el("div", { display: "flex", flexDirection: "column", width: 1056 }, [
@@ -90,7 +91,7 @@ function card(eyebrow: string, title: string, sub: string): Node {
               display: "flex",
               width: 1056,
               marginTop: 24,
-              color: "#b3adc2",
+              color: "#c8bfb0",
               fontFamily: "Instrument Serif",
               fontSize: 34,
               lineHeight: 1.25,
@@ -121,12 +122,12 @@ function write(path: string, bytes: Buffer) {
 const ogDir = join(root, "public/og");
 mkdirSync(ogDir, { recursive: true });
 
-write(join(ogDir, "home.png"), await png(card(site.title, site.name, site.oneLiner)));
+write(join(ogDir, "home.png"), await png(card("contents", "codebyben.dev", site.lede)));
 
 for (const project of site.projects) {
   write(
     join(ogDir, `${project.slug}.png`),
-    await png(card(project.tag, project.name, project.summary)),
+    await png(card("codebyben.dev", project.name, project.outcome)),
   );
 }
 
