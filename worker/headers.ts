@@ -1,4 +1,4 @@
-export const themeScriptHash = "sha256-UR6xicEHE/BOHToKhPPlye0cj++ATyCnIZJH7uwjT68=";
+export const themeScriptHash = "sha256-eMUlvxY8+4979noUu1w0s7g4+984HIpWeIthSI83z7Y=";
 
 export const contentSecurityPolicy = [
   "default-src 'self'",
@@ -16,6 +16,7 @@ export const contentSecurityPolicy = [
 
 export const securityHeaders: Readonly<Record<string, string>> = {
   "content-security-policy": contentSecurityPolicy,
+  "x-robots-tag": "noindex, nofollow",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",

@@ -1,41 +1,15 @@
 ---
-import { site } from "../data/site";
-import { isPlaceholder } from "../lib/placeholders";
-import Icon from "./Icon.astro";
-
-const year = new Date().getFullYear();
-const xReady = !isPlaceholder(site.profile.x);
-const emailReady = !isPlaceholder(site.profile.email);
+import { nav } from "../data/site";
 ---
 
 <footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div>
-      <p class="footer-name">{site.name}</p>
-      <p class="colophon">{site.title}</p>
-    </div>
-    <nav class="footer-links" aria-label="Elsewhere">
-      <a href={site.github} rel="me noreferrer" target="_blank">
-        <Icon name="github" />
-        <span>
-          GitHub<span class="sr-only"> (opens in a new tab)</span>
-        </span>
-      </a>
-      {xReady ? (
-        <a href={site.profile.x} rel="me noreferrer" target="_blank">
-          <Icon name="x" />
-          <span>
-            X<span class="sr-only"> (opens in a new tab)</span>
-          </span>
-        </a>
-      ) : (
-        <a href="/#profile">X · handle not set</a>
-      )}
-      {emailReady && <a href={`mailto:${site.profile.email}`}>Email</a>}
-      <a href="/rss.xml">RSS</a>
-    </nav>
-    <p class="colophon">
-      © {year} {site.name}. Static site on Cloudflare Workers.
-    </p>
-  </div>
+  <nav aria-label="On this page">
+    <ul>
+      {nav.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
 </footer>

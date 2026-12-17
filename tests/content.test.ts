@@ -1,45 +1,74 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { site } from "../src/data/site";
-import { projectSlugs } from "../src/data/slugs";
-import { isPlaceholder } from "../src/lib/placeholders";
+import {
+  comparisonRows,
+  comparisonSource,
+  contact,
+  experience,
+  hero,
+  preview,
+  proof,
+  showWriting,
+  site,
+  workCards,
+  writing,
+} from "../src/data/site";
 
-const banned = [/years of experience/i, /testimonial/i, /\bworked at\b/i, /\d+\+ years/i];
-
-describe("site content", () => {
-  it("parses the typed site file", () => {
+describe("preview copy", () => {
+  it("uses the approved sentences", () => {
     expect(site.name).toBe("Hassen Ben Slama");
-    expect(site.projects.map((project) => project.slug)).toEqual([...projectSlugs]);
-    expect(site.oneLiner.length).toBeLessThanOrEqual(140);
+    expect(hero.role).toBe("Senior Software Engineer · Düsseldorf, Germany");
+    expect(hero.oneLiner).toBe("I build AI products and the tools engineers use to ship them.");
+    expect(hero.body).toContain("I've spent 8+ years building software.");
+    expect(proof.title).toBe("What should we hold back before merge?");
+    expect(proof.body).toContain("No live model was scored.");
+    expect(experience.map((role) => role.label)).toEqual([
+      "Senior Software Engineer · 2024–present",
+      "GALERIA · Senior Full Stack Software Engineer · 2023–2024",
+      "trivago · Senior Software Engineer · 2021–2023",
+    ]);
+    expect(writing.title).toBe("What a passing score can hide");
+    expect(writing.link).toBe("See the two regressions");
+    expect(contact.body).toContain("Staff Software Engineer roles");
+    expect(contact.github).toBe("GitHub: https://github.com/benslamahassen");
   });
 
-  it("marks unfinished biography fields with TODO(hassen)", () => {
-    for (const value of Object.values(site.profile)) {
-      if (isPlaceholder(value)) expect(value.startsWith("TODO(hassen):")).toBe(true);
-    }
+  it("keeps Foundry and AgentScope behind flags that default off", () => {
+    expect(preview.foundry.enabled).toBe(false);
+    expect(preview.agentscope.enabled).toBe(false);
+    expect(preview.foundry.url).toBe("https://github.com/benslamahassen/foundry");
+    expect(preview.agentscope.url).toBe("https://github.com/benslamahassen/agentscope");
+    const cards = workCards();
+    expect(cards).toHaveLength(1);
+    expect(cards[0]?.title).toBe("Catching a regression · EvalBench");
+    expect(cards[0]?.links.map((link) => link.label)).toEqual([
+      "Inspect the comparison",
+      "Reproduce the sample",
+    ]);
   });
 
-  it("does not invent a résumé", () => {
-    const notes = readdirSync("src/content/notes").filter((name) => name.endsWith(".mdx"));
-    expect(notes.length).toBeGreaterThanOrEqual(2);
-    const corpus = [
-      readFileSync("src/data/site.ts", "utf8"),
-      ...notes.map((name) => readFileSync(join("src/content/notes", name), "utf8")),
-    ].join("\n");
-    for (const pattern of banned) expect(corpus).not.toMatch(pattern);
+  it("copies the two regressing EvalBench case ids", () => {
+    expect(comparisonSource.baseline).toBe("samples/mock-reference.jsonl");
+    expect(comparisonSource.candidate).toBe("samples/mock-incomplete.jsonl");
+    expect(comparisonSource.revision).toBe("cf0a6199dd229f00ae11d5453889a0cfcd5b03da");
+    expect(comparisonSource.baselineLabel).toBe("mock scripted reference");
+    expect(comparisonSource.candidateLabel).toBe("mock scripted incomplete");
+    expect(comparisonSource.comparisonPath).toBe(
+      "/compare?base=11111111-1111-4111-8111-111111111111&candidate=22222222-2222-4222-8222-222222222222",
+    );
+    expect(preview.evalbenchComparisonUrl).toBe(
+      "https://evalbench.codebyben.dev/compare?base=11111111-1111-4111-8111-111111111111&candidate=22222222-2222-4222-8222-222222222222",
+    );
+    expect(preview.evalbenchSampleUrl).toBe("https://github.com/benslamahassen/evalbench#fixture");
+    expect(comparisonRows.map((row) => row.id)).toEqual(["json-pointer", "semver-compare"]);
+    expect(comparisonRows.every((row) => row.baselinePassed && !row.candidatePassed)).toBe(true);
+    expect(showWriting(comparisonRows)).toBe(true);
+    expect(showWriting([])).toBe(false);
   });
 
-  it("ships real notes with frontmatter", () => {
-    const files = readdirSync("src/content/notes").filter((name) => name.endsWith(".mdx"));
-    for (const file of files) {
-      const source = readFileSync(join("src/content/notes", file), "utf8");
-      expect(source).toMatch(/^title: .+/m);
-      expect(source).toMatch(/^description: .+/m);
-      expect(source).toMatch(/^date: \d{4}-\d{2}-\d{2}$/m);
-      const body = source.replace(/^---[\s\S]*?---/, "");
-      const words = body.split(/\s+/).filter(Boolean);
-      expect(words.length).toBeGreaterThan(180);
-    }
+  it("does not mention withheld projects or contact channels in the page", () => {
+    const page = readFileSync("src/pages/index.astro", "utf8");
+    expect(page).not.toMatch(/ctxpack|plugkit|redline|linkedin|mailto:|tel:/i);
+    expect(page).not.toMatch(/\bTODO\b|lorem|placeholder|open items/i);
   });
 });

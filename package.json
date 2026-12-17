@@ -9,28 +9,27 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "tsx scripts/fetch-stars.ts && tsx scripts/og.ts && astro build",
+    "build": "tsx scripts/og.ts && astro build",
     "preview": "wrangler dev",
-    "typecheck": "astro check && tsc -p tsconfig.worker.json && tsc -p tsconfig.tools.json",
+    "typecheck": "astro check && tsc -p tsconfig.worker.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.e2e.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check:links": "tsx scripts/check-links.ts",
-    "deploy": "pnpm build && wrangler deploy"
+    "test:e2e": "playwright test",
+    "check:links": "tsx scripts/check-links.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/mdx": "^8.2.0",
-    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/instrument-serif": "^5.3.1",
-    "astro": "^7.5.2",
-    "zod": "^4.6.7"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",

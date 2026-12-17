@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
@@ -34,16 +34,15 @@ function el(
   return { type, props: { style, children } };
 }
 
-function card(eyebrow: string, title: string, sub: string): Node {
-  const size = title.length > 36 ? 58 : 76;
+function card(): Node {
   return el(
     "div",
     {
       width: 1200,
       height: 630,
       display: "flex",
-      background: "#09090b",
-      color: "#f4f1ea",
+      background: "#f3efe4",
+      color: "#1c1916",
     },
     el(
       "div",
@@ -61,44 +60,37 @@ function card(eyebrow: string, title: string, sub: string): Node {
           "div",
           {
             display: "flex",
-            justifyContent: "space-between",
-            width: 1056,
-            color: "#c4b5fd",
             fontFamily: "IBM Plex Mono",
-            fontSize: 20,
+            fontSize: 22,
+            color: "#143a6b",
           },
-          [
-            el("span", { display: "flex" }, eyebrow),
-            el("span", { display: "flex", color: "#8d879c" }, "codebyben.dev"),
-          ],
+          "codebyben.dev",
         ),
         el("div", { display: "flex", flexDirection: "column", width: 1056 }, [
           el(
             "div",
             {
               display: "flex",
-              width: 1056,
               fontFamily: "Instrument Serif",
-              fontSize: size,
-              lineHeight: 1.02,
+              fontSize: 84,
+              lineHeight: 1,
             },
-            title,
+            site.name,
           ),
           el(
             "div",
             {
               display: "flex",
-              width: 1056,
-              marginTop: 24,
-              color: "#b3adc2",
+              width: 920,
+              marginTop: 28,
               fontFamily: "Instrument Serif",
-              fontSize: 34,
+              fontSize: 36,
               lineHeight: 1.25,
             },
-            sub,
+            site.description,
           ),
         ]),
-        el("div", { display: "flex", width: 1056, height: 6, background: "#7C5CFF" }),
+        el("div", { display: "flex", width: 160, height: 4, background: "#143a6b" }),
       ],
     ),
   );
@@ -113,42 +105,17 @@ async function png(node: Node): Promise<Buffer> {
   return new Resvg(svg).render().asPng();
 }
 
-function write(path: string, bytes: Buffer) {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, bytes);
-}
-
 const ogDir = join(root, "public/og");
 mkdirSync(ogDir, { recursive: true });
-
-write(join(ogDir, "home.png"), await png(card(site.title, site.name, site.oneLiner)));
-
-for (const project of site.projects) {
-  write(
-    join(ogDir, `${project.slug}.png`),
-    await png(card(project.tag, project.name, project.summary)),
-  );
+for (const name of readdirSync(ogDir)) {
+  if (name !== "home.png") unlinkSync(join(ogDir, name));
 }
-
-const notesDir = join(root, "src/content/notes");
-for (const file of readdirSync(notesDir).filter((name) => name.endsWith(".mdx"))) {
-  const source = readFileSync(join(notesDir, file), "utf8");
-  const title = source.match(/^title:\s*(.+)$/m)?.[1]?.trim();
-  const description = source.match(/^description:\s*(.+)$/m)?.[1]?.trim();
-  if (!title || !description) throw new Error(`Missing frontmatter in ${file}`);
-  write(
-    join(ogDir, `${file.replace(/\.mdx$/, "")}.png`),
-    await png(card("Note", title, description)),
-  );
-}
+writeFileSync(join(ogDir, "home.png"), await png(card()));
 
 const mark = `<svg width="180" height="180" xmlns="http://www.w3.org/2000/svg">
-  <rect width="180" height="180" rx="40" fill="#7C5CFF"/>
-  <path d="M40 90h100" stroke="#F4F1EA" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="46" cy="90" r="11" fill="#F4F1EA"/>
-  <circle cx="90" cy="90" r="11" fill="#F4F1EA"/>
-  <circle cx="134" cy="90" r="11" fill="#160F2E"/>
+  <rect width="180" height="180" rx="24" fill="#1c1b19"/>
+  <path d="M46 132V48h14v34h60V48h14v84h-14v-36H60v36z" fill="#f3efe4"/>
 </svg>`;
-write(join(root, "public/apple-touch-icon.png"), new Resvg(mark).render().asPng());
+writeFileSync(join(root, "public/apple-touch-icon.png"), new Resvg(mark).render().asPng());
 
-console.log(JSON.stringify({ message: "og images written" }));
+console.log(JSON.stringify({ message: "og images written", files: ["public/og/home.png"] }));
