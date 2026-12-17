@@ -61,8 +61,6 @@ const imageAlt = `${site.name}. ${site.description}`;
       <slot />
       <Footer />
     </div>
-    <script>
-      import "../scripts/site.ts";
-    </script>
+    <script is:inline src="/theme.js" defer></script>
   </body>
 </html>

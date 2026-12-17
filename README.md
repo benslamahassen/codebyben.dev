@@ -39,7 +39,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Expected: Playwright passes the page at 390px and 1280px in light and dark, keyboard use of the theme control, and an axe scan with no violations. Run `pnpm build` first so `astro preview` has a `dist/`.
+Expected: Playwright passes the page at 390px and 1280px in light and dark, keyboard use of the theme control, and an axe scan with no violations. It also starts `wrangler dev` with `PREVIEW_PASSWORD` set and checks the toggle through the Worker: no CSP console errors, the click changes `data-theme` and `aria-pressed`, the choice survives reload, and a first visit follows the system theme. Run `pnpm build` first.
 
 ```sh
 pnpm lint

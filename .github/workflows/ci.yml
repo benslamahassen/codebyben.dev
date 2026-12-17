@@ -28,4 +28,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+        env:
+          PREVIEW_PASSWORD: preview-secret
       - run: pnpm check:links
