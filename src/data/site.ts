@@ -21,7 +21,8 @@ export const proof = {
 } as const;
 
 export const preview = {
-  evalbenchComparisonUrl: `https://evalbench.codebyben.dev${comparison.source.comparisonPath}`,
+  evalbenchComparisonUrl:
+    "https://evalbench-preview.benslamahassen5-cloudflare.workers.dev/compare?base=11111111-1111-4111-8111-111111111111&candidate=22222222-2222-4222-8222-222222222222",
   evalbenchSampleUrl: "https://github.com/benslamahassen/evalbench#fixture",
   foundry: {
     enabled: false,

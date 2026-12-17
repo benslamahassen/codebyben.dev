@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { externalLinkFailure } from "./link-status";
 
 const dist = resolve("dist");
 const siteHost = "codebyben.dev";
 const failures: string[] = [];
-const unresolved: string[] = [];
 
 function decode(value: string): string {
   return value
@@ -137,18 +137,14 @@ for (const match of readme.matchAll(/https?:\/\/[^)\s<>]+/g)) {
 for (const url of external) {
   try {
     const response = await fetch(url, { method: "GET", redirect: "follow" });
-    if (response.status >= 400) failures.push(`${response.status} ${url}`);
+    const failure = externalLinkFailure(
+      url,
+      response.status,
+      response.headers.get("www-authenticate"),
+    );
+    if (failure) failures.push(failure);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const host = new URL(url).hostname;
-    if (
-      host === "evalbench.codebyben.dev" &&
-      /ENOTFOUND|EAI_AGAIN|getaddrinfo|fetch failed/i.test(message)
-    ) {
-      unresolved.push(url);
-      continue;
-    }
-    failures.push(`${url} ${message}`);
+    failures.push(`${url} ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -162,6 +158,5 @@ console.log(
     message: "links ok",
     pages: pages.length,
     external: external.size,
-    unresolved,
   }),
 );
