@@ -21,11 +21,6 @@ describe("color contrast", () => {
   it.each(Object.entries(themes))("%s text meets WCAG AA", (_name, theme) => {
     expect(contrastRatio(theme["--ink"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(7);
     expect(contrastRatio(theme["--muted"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(theme["--faint"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(theme["--accent-ink"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(
-      4.5,
-    );
-    expect(contrastRatio(theme["--todo"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(theme["--accent"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(theme["--link"] ?? "", theme["--bg"] ?? "")).toBeGreaterThanOrEqual(4.5);
   });
 });

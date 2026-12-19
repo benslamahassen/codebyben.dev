@@ -1,21 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
 ---
 
-<Base title="Not found" description="This path is not on codebyben.dev." noindex>
-  <main id="main" class="page" tabindex="-1">
-    <div class="wrap">
-      <p class="kicker">404</p>
-      <h1 class="page-title">This path is not on the site.</h1>
-      <p class="summary">The factory does not have a route here.</p>
-      <div class="actions">
-        <a class="button" href="/">
-          Back home
-        </a>
-        <a class="button button-ghost" href="/#work">
-          See the work
-        </a>
-      </div>
-    </div>
+<Base title="Page not found" description={site.description}>
+  <main id="main">
+    <header class="hero">
+      <h1>Page not found</h1>
+      <p class="cta">
+        <a href="/">Back to the homepage</a>
+      </p>
+    </header>
   </main>
 </Base>

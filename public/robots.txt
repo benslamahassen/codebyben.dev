@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://codebyben.dev/sitemap-index.xml
+Disallow: /
