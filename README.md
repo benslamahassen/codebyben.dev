@@ -62,4 +62,6 @@ Expected: Wrangler writes a bundle for `codebyben-preview` and does not publish 
 
 ## Flags
 
-Foundry and AgentScope are off unless `preview.foundry.enabled` or `preview.agentscope.enabled` is set in `src/data/site.ts`. Their links are the `url` values next to those flags. EvalBench stays on. `preview.evalbenchComparisonUrl` is `https://evalbench-preview.benslamahassen5-cloudflare.workers.dev/compare?base=11111111-1111-4111-8111-111111111111&candidate=22222222-2222-4222-8222-222222222222`. `preview.evalbenchSampleUrl` is `https://github.com/benslamahassen/evalbench#fixture`, the section with `pnpm fixture`.
+Foundry and AgentScope are off unless `preview.foundry.enabled` or `preview.agentscope.enabled` is set in `src/data/site.ts`. Their links are the `url` values next to those flags. EvalBench stays on. `preview.evalbenchComparisonUrl` is `https://evalbench-preview.benslamahassen5-cloudflare.workers.dev/compare?base=11111111-1111-4111-8111-111111111111&candidate=22222222-2222-4222-8222-222222222222`. `preview.evalbenchSampleUrl` is `https://github.com/codebyben001/evalbench#fixture`, the section with `pnpm fixture`.
+
+The public catalog on `https://codebyben.dev` is not this preview. Its recovered files and the updated Foundry docs are in `catalog/`.
